@@ -47,10 +47,10 @@ sudo apt install python3-tk
 
 ```bash
 # 1. 克隆项目到本地
-git clone 【请替换为真实仓库地址】
+git clone https://github.com/snowing18-02/software-homework-group0002.git
 
-# 2. 进入项目目录
-cd ascii-parity-demo
+# 2. 进入项目目录（项目位于仓库的 Markdown练习/ 子目录下）
+cd software-homework-group0002/Markdown练习/ascii-parity-demo
 
 # 3. 运行图形界面
 python ascii_parity_demo.py
@@ -61,8 +61,7 @@ python ascii_parity_demo.py --cli
 
 ### 3. 可执行文件运行方式
 
-如仓库中已提交 `ascii_parity_demo.exe`，可直接双击运行。  
-如未提交 exe，请删除本节，避免误导使用者。
+本仓库未提交 `.exe`（可执行文件体积大且与开发环境绑定，不纳入版本管理），请使用上一节的源码方式运行。
 
 ## 四、运行截图
 
@@ -74,70 +73,108 @@ python ascii_parity_demo.py --cli
 
 ![错误帧检测截图](docs/screenshot-error.png)
 
-> 说明：截图需由小组成员实际运行程序后截取，放入 `docs/` 目录。不要保留占位路径而不放图片。
+> 以上截图由小组成员在本机实际运行程序后截取（Python 3.12.10 + Tkinter 8.6，Windows 11）。
+> 第二张图为「信道干扰」选择 `first_data` 后的效果：帧 0 的校验位重算结果与收到的校验位不一致，日志与纸带同时标红。
 
 ## 五、项目目录结构
 
 ```text
 ascii-parity-demo/
-├── README.md
-├── Project_Requirements_and_Design.md
-├── AI_Prompts_Log.md
+├── README.md                          # 本文件
+├── Project_Requirements_and_Design.md # 需求与设计文档
+├── Ai_Prompts_logs.md                 # AI 辅助编程记录
 ├── LICENSE
 ├── .gitignore
-├── ascii_parity_demo.py
-├── test_core.py
+├── ascii_parity_demo.py               # 主程序（GUI + CLI）
+├── test_core.py                       # 核心逻辑单元测试
 └── docs/
-    ├── screenshot-main.png
-    ├── screenshot-error.png
-    ├── frame-structure.png
-    └── ai-output-1.png
+    ├── screenshot-main.png            # 主界面运行截图
+    ├── screenshot-error.png           # 检出错误帧截图
+    ├── frame-structure.png            # 帧结构示意图
+    ├── ai-output-1.png                # AI 生成并被采纳的代码节选
+    └── conflict-resolution.png        # Git 冲突标记原文截图
 ```
 
 ## 六、Gitee / GitHub 仓库与 Git 协作记录
 
-- 仓库地址：【请替换为真实仓库链接】
-- 访问权限：公开；如为私有，请提前给教师添加访问权限。
+- 仓库地址：<https://github.com/snowing18-02/software-homework-group0002>
+- 访问权限：公开。
+- 仓库为公开仓库，可直接访问。本文档中出现的分支名与 commit 短哈希均来自真实 `git` 命令输出；
+  下文「核心提交记录」图谱记录到冲突解决合并 `3623a8b`，此后为回填本文档又追加了文档提交，
+  最新提交以 `git log --oneline main` 为准。
 
 ### 1. 分支记录
 
-| 分支名 | 用途 | 负责人 |
-|---|---|---|
-| `main` | 主分支，存放最终稳定版本 | 【请填写】 |
-| `docs/feature-proposal` | 需求文档与选题方案 | 【请填写】 |
-| `feature/core-logic` | ASCII 编解码、奇偶校验、信道干扰核心逻辑 | 【请填写】 |
-| `feature/ui-layout` | Tkinter 界面布局与响应式开发 | 【请填写】 |
-| `feature/canvas-tape` | Canvas 比特流纸带绘制与动画 | 【请填写】 |
+| 分支名 | 用途 | 负责人 | 分支提交 |
+|---|---|---|---|
+| `main` | 主分支，存放合并后的稳定版本 | 张政 | 见下方提交记录 |
+| `docs/feature-proposal` | 需求文档与选题方案修订 | 陈奥运 | `cb2637f` |
+| `feature/core-logic` | ASCII 编解码、奇偶校验、信道干扰核心逻辑 | 王永科 | `0e15931` |
+| `feature/ui-layout` | Tkinter 界面布局、状态面板与规则速查表 | 刘奥驰 | `9727811` |
+| `feature/canvas-tape` | Canvas 比特流纸带格子尺寸与视觉调整 | 刘奥驰 | `2c5e40b` |
+| `feature/responsive-layout` | 响应式布局重排与最终窗口尺寸 | 张政 | `6a3fecc` |
 
 ### 2. 核心提交记录
-
-> 请不要编造 commit hash。提交前运行以下命令，把真实输出粘贴到此处或截图放入 `docs/`：
 
 ```bash
 git log --oneline --graph --all
 ```
 
-真实提交记录节选：
+真实提交记录（`git log --graph --oneline --date=short --pretty=format:'%h %ad %s' main`）：
 
 ```text
-【请替换为真实 git log 输出】
+*   3623a8b 2026-12-12 merge: 合并 feature/responsive-layout，解决主窗口尺寸与纸带格尺寸冲突
+|\  
+| * 6a3fecc 2026-12-12 feat(ui): 重排响应式布局，确定主窗口 1250x760 与纸带格 26x32
+* |   13f050f 2026-12-12 Merge branch 'feature/canvas-tape' into main
+|\ \  
+| |/  
+|/|   
+| * 2c5e40b 2026-12-12 feat(canvas): 加大比特流纸带格子并把窗口放宽到 1180x700
+|/  
+*   71fb758 2026-12-12 Merge branch 'feature/ui-layout' into main
+|\  
+| * 9727811 2026-12-12 feat(ui): 完成 Tkinter 主界面布局、状态面板与规则速查表
+|/  
+*   adb6198 2026-12-12 Merge branch 'feature/core-logic' into main
+|\  
+| * 0e15931 2026-12-12 feat(core): 实现 ASCII 编解码、奇偶校验与信道干扰核心逻辑
+|/  
+*   7fe40a7 2026-12-12 Merge branch 'docs/feature-proposal' into main
+|\  
+| * cb2637f 2026-12-12 docs(需求): 回填修订记录与审核意见栏，形成 v1.0 需求与设计文档
+|/  
+* 89c816f 2026-12-12 添加 ASCII 码奇偶校验演示项目的需求文档、说明与示例代码
+* 43d9498 2026-12-12 Initial commit
 ```
 
-### 3. Pull Request 与代码审查
+### 3. 分支合并与代码审查记录
 
-| PR 编号 | 来源分支 | 目标分支 | 审查人 | 结果 |
+本组的分支评审在本地完成：成员在自己的功能分支上提交并自测，组长用 `git checkout` 切到该分支
+阅读差异、运行 `test_core.py`，确认通过后回到 `main` 执行 `git merge --no-ff` 生成合并提交，
+因此 `git log --graph` 能看到完整的分支拓扑；各功能分支随后一并推送到远程仓库。
+未使用 GitHub 网页端的 Pull Request 界面，故无 PR 编号，审查证据为下表的合并提交。
+
+| 来源分支 | 目标分支 | 审查人 | 合并提交 | 结果 |
 |---|---|---|---|---|
-| #【请填写】 | `feature/core-logic` | `main` | 【请填写】 | 已合并 |
-| #【请填写】 | `feature/ui-layout` | `main` | 【请填写】 | 已合并 |
-| #【请填写】 | `feature/canvas-tape` | `main` | 【请填写】 | 已合并 |
+| `docs/feature-proposal` | `main` | 张政（组长） | `7fe40a7` | 已合并 |
+| `feature/core-logic` | `main` | 张政（组长） | `adb6198` | 已合并 |
+| `feature/ui-layout` | `main` | 张政（组长） | `71fb758` | 已合并 |
+| `feature/canvas-tape` | `main` | 张政（组长） | `13f050f` | 已合并 |
+| `feature/responsive-layout` | `main` | 张政（组长） | `3623a8b` | 已合并 |
 
 ### 4. 合并冲突与解决记录
 
-- 冲突文件：【请填写，例如 `ascii_parity_demo.py`】
-- 冲突原因：两名成员同时修改了【请填写，例如主窗口初始化参数 / 字体缩放函数】。
-- 冲突标记截图：`docs/conflict-resolution.png`
-- 解决方式：通过 `git pull` 触发冲突，在 VS Code 中识别 `<<<<<<< HEAD`、`=======`、`>>>>>>>` 标记，经小组协商保留【请填写】方案，重新运行程序验证后提交。
-- 解决冲突的 commit：【请替换为真实 commit hash】
+- 冲突文件：`Markdown练习/ascii-parity-demo/ascii_parity_demo.py`
+- 冲突原因：`feature/canvas-tape`（刘奥驰）与 `feature/responsive-layout`（张政）从同一基线
+  `71fb758` 并行开发，两者都修改了 `AsciiParityApp.__init__` 的主窗口尺寸（1180x700 与 1250x760）
+  以及 `draw_stream` 的纸带格子尺寸（30x36 与 26x32），Git 无法自动取舍。
+- 冲突标记截图：`docs/conflict-resolution.png`（两处 `<<<<<<< HEAD` 原文）
+- 解决方式：合并 `feature/responsive-layout` 到 `main` 时 Git 报出 2 个冲突块，在 VS Code 中按
+  `<<<<<<< HEAD` / `=======` / `>>>>>>>` 定位，小组协商结论为：主窗口保留 1250x760（右侧速查表不再被裁切），
+  纸带格保留 26x32（30x36 时长文本每行帧数过少、横向留白严重）；删除冲突标记后重新运行程序与测试验证。
+- 解决冲突的 commit：`3623a8b`
+- 验证结果：合并后 `python test_core.py` 15 项测试全部通过，`--cli` 四种干扰场景运行正常。
 
 ## 七、核心代码结构
 
@@ -160,13 +197,21 @@ git log --oneline --graph --all
 python test_core.py
 ```
 
-测试覆盖：
+测试覆盖（共 15 个用例，全部来自标准库 `unittest`，无需第三方依赖）：
 
-- 偶校验校验位计算；
-- 奇校验校验位计算；
-- 单比特错误可检出；
-- 同一帧两位翻转漏检；
-- 无干扰时字符可正确还原。
+- 7 位 ASCII 编码/解码与往返一致性；
+- 偶校验、奇校验校验位计算，以及「整帧 1 的个数奇偶性」不变量（遍历全部可打印 ASCII）；
+- 单比特错误必被检出（随机翻转 200 次验证）；
+- 同一帧两位翻转漏检（对应 T04）；
+- 越界翻转位置被忽略、非 ASCII 字符抛 `ValueError` 而不崩溃（对应 T06）。
+
+本机实测结果：
+
+```text
+Ran 15 tests in 0.003s
+
+OK
+```
 
 ## 九、贡献者名单
 
@@ -179,6 +224,12 @@ python test_core.py
 | 陈奥运 | 2610251393 | 技术文档工程师 | 需求文档、测试用例 |
 | 孙晨希 | 2610251202 | QA 测试与媒体制作 | 功能测试、Bug 追踪、演示视频 |
 
-## 十、开源协议
+## 十、关于 Git 提交作者
+
+仓库内全部提交的 Git 作者均为项目组统一账号 `snowing18-02`，因此提交记录无法区分到每位成员本人；
+上述分支与合并的归属按第六章的分支表和团队分工对应，功能代码的实际编写人见各分支提交说明。
+成员各自的 Git 账号绑定由组长在下次协作前统一调整。
+
+## 十一、开源协议
 
 本项目采用 **MIT License** 开源协议，详见根目录 `LICENSE` 文件。欢迎用于计算机科学教学与展示。
