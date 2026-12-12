@@ -254,7 +254,7 @@ class AsciiParityApp:
     def __init__(self, root):
         self.root = root
         self.root.title("ASCII 与奇偶校验通信演示系统")
-        self.root.geometry("1000x640")
+        self.root.geometry("1180x700")
         style = ttk.Style()
         try:
             style.theme_use("clam")
@@ -436,7 +436,7 @@ class AsciiParityApp:
         正在检测的帧加粗边框；被信道翻转的位用红底标出。
         """
         self.canvas.delete("all")
-        cell_w, cell_gap, cell_h = 20, 2, 26
+        cell_w, cell_gap, cell_h = 30, 3, 36
         frame_w = FRAME_BITS * cell_w + (FRAME_BITS - 1) * cell_gap   # 一帧的宽度
         frame_gap, start_x, start_y = 24, 16, 14
         cw = self.canvas.winfo_width() or 650
