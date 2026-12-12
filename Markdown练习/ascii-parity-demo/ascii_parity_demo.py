@@ -254,7 +254,7 @@ class AsciiParityApp:
     def __init__(self, root):
         self.root = root
         self.root.title("ASCII 与奇偶校验通信演示系统")
-        self.root.geometry("900x600")
+        self.root.geometry("1000x640")
         style = ttk.Style()
         try:
             style.theme_use("clam")
@@ -278,11 +278,119 @@ class AsciiParityApp:
 
         self._font = _font
 
-        # 4.1~4.7 界面控件区：本分支只交付核心逻辑自测窗口，
-        #     完整布局、样式与右侧规则表由 feature/ui-layout 分支实现。
-        self.lbl_stage = tk.Label(root, text="核心逻辑已完成，界面待实现",
-                                 font=self._font("微软雅黑", 12))
-        self.lbl_stage.pack(expand=True)
+        # ------------------ 4.1 运行状态 ------------------
+        self.demo = None             # run_demo 生成的完整结果
+        self.step_index = 0          # 接收端当前展示到第几帧
+        self.is_auto_playing = False
+        self.var_text = tk.StringVar(value="Hi")
+        self.var_parity = tk.StringVar(value=PARITY_LABEL[EVEN])
+        self.var_error = tk.StringVar(value="none")
+        self.lbl_stage = None
+        self.lbl_mode = None
+        self.lbl_frames = None
+        self.lbl_result = None
+        self.canvas = None
+        self.txt_history = None
+        self.txt_table = None
+
+        # ------------------ 4.2 界面布局 ------------------
+        header = tk.Frame(root, bg="#2c3e50", height=80)
+        header.pack(fill="x")
+        tk.Label(header, text="ASCII 与奇偶校验通信演示系统：发送 · 传输 · 接收 · 检错",
+                 font=self._font("微软雅黑", 20, "bold"), fg="white", bg="#2c3e50").pack(pady=(10, 0))
+        tk.Label(header, text="7 位标准 ASCII + 1 位校验位 = 8 位传输帧  |  支持奇校验 / 偶校验 / 模拟信道干扰",
+                 font=self._font("Arial", 10), fg="#bdc3c7", bg="#2c3e50").pack(pady=(0, 10))
+
+        main_frame = tk.Frame(root, bg="#F5F7FA")
+        main_frame.pack(fill=tk.BOTH, expand=True, padx=15, pady=5)
+        left_frame = tk.Frame(main_frame, bg="#F5F7FA")
+        left_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5)
+        right_frame = tk.Frame(main_frame, bg="#FFFFFF", bd=1, relief=tk.SOLID)
+        right_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=5, pady=5)
+
+        # ------------------ 4.3 左侧：控制中心 ------------------
+        ctrl = tk.LabelFrame(left_frame, text="  控制中心  ", font=self._font("微软雅黑", 11, "bold"), bg="white")
+        ctrl.pack(fill=tk.X, pady=5)
+
+        tk.Label(ctrl, text="发送文本:", bg="white", font=self._font("微软雅黑", 10)).grid(row=0, column=0, padx=5, pady=5, sticky=tk.W)
+        tk.Entry(ctrl, textvariable=self.var_text, font=self._font("Consolas", 11), width=14).grid(row=0, column=1, padx=5, pady=5)
+
+        tk.Label(ctrl, text="校验方式:", bg="white", font=self._font("微软雅黑", 10)).grid(row=0, column=2, padx=5, pady=5, sticky=tk.W)
+        ttk.Combobox(ctrl, textvariable=self.var_parity, state="readonly", width=12,
+                     values=[PARITY_LABEL[EVEN], PARITY_LABEL[ODD]]).grid(row=0, column=3, padx=5, pady=5)
+
+        tk.Label(ctrl, text="信道干扰:", bg="white", font=self._font("微软雅黑", 10)).grid(row=0, column=4, padx=5, pady=5, sticky=tk.W)
+        ttk.Combobox(ctrl, textvariable=self.var_error, state="readonly", width=18, values=[
+            "none", "first_data", "random", "two"]).grid(row=0, column=5, padx=5, pady=5)
+
+        ttk.Button(ctrl, text="载入并发送", command=self.load_and_send).grid(row=1, column=0, columnspan=2, padx=5, pady=5)
+        ttk.Button(ctrl, text="单步接收 ➡", command=self.step_receive).grid(row=1, column=2, padx=5, pady=5)
+        self.btn_auto = ttk.Button(ctrl, text="自动播放 ↻", command=self.toggle_auto_play)
+        self.btn_auto.grid(row=1, column=3, padx=5, pady=5)
+        ttk.Button(ctrl, text="重置", command=self.reset_machine).grid(row=1, column=4, padx=5, pady=5)
+        ttk.Label(ctrl, text="干扰: none=无 / first_data=首帧数据位 / random=随机1位 / two=同帧2位(漏检演示)",
+                  font=self._font("微软雅黑", 8), background="white", foreground="#6C757D").grid(
+            row=1, column=5, padx=5, sticky=tk.W)
+
+        # ------------------ 4.4 左侧：状态面板 ------------------
+        dash = tk.Frame(left_frame, bg="#F5F7FA")
+        dash.pack(fill=tk.X, pady=8)
+        self.lbl_stage = tk.Label(dash, text="阶段: 就绪", font=self._font("微软雅黑", 12, "bold"),
+                                  fg="#0056B3", bg="#E6F2FF", padx=10, pady=5, bd=1, relief=tk.GROOVE)
+        self.lbl_stage.pack(side=tk.LEFT, padx=5, expand=True, fill=tk.X)
+        self.lbl_mode = tk.Label(dash, text="校验方式: 偶校验", font=self._font("微软雅黑", 12, "bold"),
+                                 fg="#495057", bg="#E9ECEF", padx=10, pady=5, bd=1, relief=tk.GROOVE)
+        self.lbl_mode.pack(side=tk.LEFT, padx=5, expand=True, fill=tk.X)
+        self.lbl_frames = tk.Label(dash, text="总帧数: 0", font=self._font("微软雅黑", 12, "bold"),
+                                   fg="#495057", bg="#E9ECEF", padx=10, pady=5, bd=1, relief=tk.GROOVE)
+        self.lbl_frames.pack(side=tk.LEFT, padx=5, expand=True, fill=tk.X)
+        self.lbl_result = tk.Label(dash, text="检测结果: 待检测", font=self._font("微软雅黑", 12, "bold"),
+                                   fg="#D9480F", bg="#FFF3BF", padx=10, pady=5, bd=1, relief=tk.GROOVE)
+        self.lbl_result.pack(side=tk.LEFT, padx=5, expand=True, fill=tk.X)
+
+        # ------------------ 4.5 左侧：比特流画布（仿纸带） ------------------
+        tape_frame = tk.LabelFrame(left_frame, text=" 比特流传输示意（每 8 位为一帧，橙色格为校验位） ",
+                                   font=self._font("微软雅黑", 11, "bold"), bg="white")
+        tape_frame.pack(fill=tk.X, pady=5)
+        self.canvas = tk.Canvas(tape_frame, width=650, height=150, bg="#FFFFFF", highlightthickness=0)
+        self.canvas.pack(fill=tk.X, padx=5, pady=5)
+
+        # ------------------ 4.6 左侧：步骤日志 ------------------
+        history_frame = tk.LabelFrame(left_frame, text=" 运行步骤追踪日志 ",
+                                      font=self._font("微软雅黑", 11, "bold"), bg="#F5F7FA")
+        history_frame.pack(fill=tk.BOTH, expand=True, pady=5)
+        self.txt_history = tk.Text(history_frame, height=14, font=self._font("Consolas", 10),
+                                   bg="#F8F9FA", fg="#212529", wrap=tk.WORD, bd=1, relief=tk.SOLID)
+        self.txt_history.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5, pady=5)
+        h_scrollbar = ttk.Scrollbar(history_frame, command=self.txt_history.yview)
+        h_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.txt_history.config(yscrollcommand=h_scrollbar.set)
+        self.txt_history.tag_config("init", foreground="#6C757D")
+        self.txt_history.tag_config("send", foreground="#1E7E34")
+        self.txt_history.tag_config("channel", foreground="#B8860B")
+        self.txt_history.tag_config("ok", foreground="#2B8A3E", font=self._font("Consolas", 10, "bold"))
+        self.txt_history.tag_config("error", foreground="#C92A2A", font=self._font("Consolas", 10, "bold"))
+
+        # ------------------ 4.7 右侧：校验规则与 ASCII 对照表 ------------------
+        tk.Label(right_frame, text=" 校验规则速查表 / ASCII 对照表 ",
+                 font=self._font("微软雅黑", 11, "bold"), bg="#FFFFFF", fg="#212529").pack(pady=5)
+        self.txt_table = tk.Text(right_frame, width=72, font=self._font("Consolas", 10),
+                                 bg="#F8F9FA", wrap=tk.NONE, bd=0)
+        self.txt_table.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5, pady=5)
+        r_scrollbar = ttk.Scrollbar(right_frame, command=self.txt_table.yview)
+        r_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.txt_table.config(yscrollcommand=r_scrollbar.set)
+        self.txt_table.tag_config("head", foreground="#0056B3", font=self._font("Consolas", 10, "bold"))
+
+        self.populate_table()
+        self.reset_history_log()
+        self.draw_stream()
+
+        self.root.bind("<Configure>", self._on_root_configure)
+        try:
+            self.root.after(150, lambda: self._on_root_configure(None))
+        except Exception:
+            self._on_root_configure(None)
 
     # ------------------ 4.8 表格渲染 ------------------
     def populate_table(self):
@@ -328,7 +436,7 @@ class AsciiParityApp:
         正在检测的帧加粗边框；被信道翻转的位用红底标出。
         """
         self.canvas.delete("all")
-        cell_w, cell_gap, cell_h = 26, 2, 32
+        cell_w, cell_gap, cell_h = 20, 2, 26
         frame_w = FRAME_BITS * cell_w + (FRAME_BITS - 1) * cell_gap   # 一帧的宽度
         frame_gap, start_x, start_y = 24, 16, 14
         cw = self.canvas.winfo_width() or 650
