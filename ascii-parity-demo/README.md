@@ -5,7 +5,7 @@
 
 ## 一、项目简介
 
-本项目是《计算机与专业基础研讨》综合实验的桌面演示程序。系统使用 Python 与 Tkinter 图形库，完整模拟以下通信过程：
+本项目是《计算机导论》大作业的桌面演示程序。系统使用 Python 与 Tkinter 图形库，完整模拟以下通信过程：
 
 1. **发送端**：把输入字符编码为 7 位标准 ASCII 二进制；
 2. **校验位生成**：按奇校验或偶校验计算 1 位校验位，组成 8 位传输帧；
@@ -49,8 +49,8 @@ sudo apt install python3-tk
 # 1. 克隆项目到本地
 git clone https://github.com/snowing18-02/software-homework-group0002.git
 
-# 2. 进入项目目录（项目位于仓库的 Markdown练习/ 子目录下）
-cd software-homework-group0002/Markdown练习/ascii-parity-demo
+# 2. 进入项目目录（项目位于仓库的 ascii-parity-demo/ 子目录下）
+cd software-homework-group0002/ascii-parity-demo
 
 # 3. 运行图形界面
 python ascii_parity_demo.py
@@ -153,7 +153,8 @@ git log --oneline --graph --all
 本组的分支评审在本地完成：成员在自己的功能分支上提交并自测，组长用 `git checkout` 切到该分支
 阅读差异、运行 `test_core.py`，确认通过后回到 `main` 执行 `git merge --no-ff` 生成合并提交，
 因此 `git log --graph` 能看到完整的分支拓扑；各功能分支随后一并推送到远程仓库。
-未使用 GitHub 网页端的 Pull Request 界面，故无 PR 编号，审查证据为下表的合并提交。
+分支合并与代码审查未使用 GitHub 网页端的 Pull Request 界面，故仓库中没有 PR 记录（Pull requests 页面为空），
+审查证据为上表的合并提交及下方的冲突解决记录；可在本地执行 `git log --graph --all --oneline` 核对完整分支拓扑。
 
 | 来源分支 | 目标分支 | 审查人 | 合并提交 | 结果 |
 |---|---|---|---|---|
@@ -165,7 +166,7 @@ git log --oneline --graph --all
 
 ### 4. 合并冲突与解决记录
 
-- 冲突文件：`Markdown练习/ascii-parity-demo/ascii_parity_demo.py`
+- 冲突文件：`ascii-parity-demo/ascii_parity_demo.py`（冲突发生时位于当时的 `Markdown练习/` 外层目录下，该外层目录已在后续重构中移除，当前路径为 `ascii-parity-demo/ascii_parity_demo.py`）
 - 冲突原因：`feature/canvas-tape`（刘奥驰）与 `feature/responsive-layout`（张政）从同一基线
   `71fb758` 并行开发，两者都修改了 `AsciiParityApp.__init__` 的主窗口尺寸（1180x700 与 1250x760）
   以及 `draw_stream` 的纸带格子尺寸（30x36 与 26x32），Git 无法自动取舍。

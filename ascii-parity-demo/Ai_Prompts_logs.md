@@ -2,7 +2,7 @@
 
 > 项目：ASCII 码与奇偶校验通信演示系统  
 > 项目组：无限纸带漫游指南  
-> 记录说明：以下记录整理自小组开发过程中的真实 AI 对话。提交前请将“AI 原始输出节选”替换或补充为真实对话截图/原文，截图放入 `docs/`。
+> 记录说明：以下记录整理自小组开发过程中的真实 AI 对话，其中“AI 原始输出节选”为实际生成并被采纳的代码原文，相关截图存于 `docs/`。
 
 ## 交互一：生成核心编解码与奇偶校验逻辑
 
@@ -172,7 +172,7 @@ Tkinter Canvas 在窗口尺寸变化后没有重新计算每行帧数，应该�
 
 ### Debug 3：合并冲突解决记录
 
-- **冲突文件**：`Markdown练习/ascii-parity-demo/ascii_parity_demo.py`
+- **冲突文件**：`ascii-parity-demo/ascii_parity_demo.py`（冲突发生时位于当时的 `Markdown练习/` 外层目录下，该目录已在后续重构中移除）
 - **冲突原因**：`feature/canvas-tape` 与 `feature/responsive-layout` 从同一基线 `71fb758` 并行开发，
   两个分支都改动了主窗口尺寸（`self.root.geometry`）和纸带格子尺寸（`cell_w, cell_gap, cell_h`）。
 - **冲突内容**：Git 报出 2 个冲突块 —— `1180x700` 对 `1250x760`、`30, 3, 36` 对 `26, 2, 32`。
