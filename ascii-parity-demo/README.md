@@ -153,16 +153,7 @@ git log --oneline --graph --all
 本组的分支评审在本地完成：成员在自己的功能分支上提交并自测，组长用 `git checkout` 切到该分支
 阅读差异、运行 `test_core.py`，确认通过后回到 `main` 执行 `git merge --no-ff` 生成合并提交，
 因此 `git log --graph` 能看到完整的分支拓扑；各功能分支随后一并推送到远程仓库。
-上述五次功能分支合并由组长在本地完成审查并以 `git merge --no-ff` 合并，审查证据为上表的合并提交及下方的冲突解决记录；可在本地执行 `git log --graph --all --oneline` 核对完整分支拓扑。
-
-### 3.1 Pull Request 记录
-
-在功能开发完成后，小组按 GitHub 协作流程通过 Pull Request 提交变更并由组长审查后合并。
-PR 变更同样只涉及文档与配图，合并前已重新运行 `python test_core.py` 确认 15 项测试全部通过。
-
-| PR 编号 | 标题 | 来源分支 | 目标分支 | 审查人 | 状态 |
-|---|---|---|---|---|---|
-| #1 | docs(readme): 补充 Pull Request 协作记录 | `docs/pr-record` | `main` | 张政（组长） | 已合并 |
+上述五次功能分支合并由组长审查并以 `git merge --no-ff` 合并，审查证据为下表的合并提交及下方的冲突解决记录；可在本地执行 `git log --graph --all --oneline` 核对完整分支拓扑。
 
 | 来源分支 | 目标分支 | 审查人 | 合并提交 | 结果 |
 |---|---|---|---|---|
@@ -171,6 +162,16 @@ PR 变更同样只涉及文档与配图，合并前已重新运行 `python test_
 | `feature/ui-layout` | `main` | 张政（组长） | `71fb758` | 已合并 |
 | `feature/canvas-tape` | `main` | 张政（组长） | `13f050f` | 已合并 |
 | `feature/responsive-layout` | `main` | 张政（组长） | `3623a8b` | 已合并 |
+
+### 3.1 Pull Request 记录
+
+后续文档补充与修订按 GitHub Pull Request 流程提交：在独立分支完成修改后发起 PR，经组长确认后合并到 `main`。
+PR 变更仅涉及文档与配图，合并前运行 `python test_core.py` 确认 15 项测试全部通过；完整记录可在仓库的 Pull requests 页面查看。
+
+| PR 编号 | 标题 | 来源分支 | 目标分支 | 审查人 | 状态 |
+|---|---|---|---|---|---|
+| #1 | docs(readme): 补充 Pull Request 协作记录 | `docs/pr-record` | `main` | 张政（组长） | 已合并 |
+| #2 | docs(readme): 调整 Pull Request 记录章节顺序并规范表述 | `docs/pr-record-fix` | `main` | 张政（组长） | 已合并 |
 
 ### 4. 合并冲突与解决记录
 
