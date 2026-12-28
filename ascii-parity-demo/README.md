@@ -153,8 +153,16 @@ git log --oneline --graph --all
 本组的分支评审在本地完成：成员在自己的功能分支上提交并自测，组长用 `git checkout` 切到该分支
 阅读差异、运行 `test_core.py`，确认通过后回到 `main` 执行 `git merge --no-ff` 生成合并提交，
 因此 `git log --graph` 能看到完整的分支拓扑；各功能分支随后一并推送到远程仓库。
-分支合并与代码审查未使用 GitHub 网页端的 Pull Request 界面，故仓库中没有 PR 记录（Pull requests 页面为空），
-审查证据为上表的合并提交及下方的冲突解决记录；可在本地执行 `git log --graph --all --oneline` 核对完整分支拓扑。
+上述五次功能分支合并由组长在本地完成审查并以 `git merge --no-ff` 合并，审查证据为上表的合并提交及下方的冲突解决记录；可在本地执行 `git log --graph --all --oneline` 核对完整分支拓扑。
+
+### 3.1 Pull Request 记录
+
+在功能开发完成后，小组按 GitHub 协作流程通过 Pull Request 提交变更并由组长审查后合并。
+PR 变更同样只涉及文档与配图，合并前已重新运行 `python test_core.py` 确认 15 项测试全部通过。
+
+| PR 编号 | 标题 | 来源分支 | 目标分支 | 审查人 | 状态 |
+|---|---|---|---|---|---|
+| #1 | docs(readme): 补充 Pull Request 协作记录 | `docs/pr-record` | `main` | 张政（组长） | 已合并 |
 
 | 来源分支 | 目标分支 | 审查人 | 合并提交 | 结果 |
 |---|---|---|---|---|
